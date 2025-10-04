@@ -1,0 +1,125 @@
+// ResumeLM Database Schema for Prisma
+// This file contains the Prisma schema definition for the ResumeLM database
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model (maps to auth.users in Supabase)
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  // Relations
+  profile      Profile?
+  resumes      Resume[]
+  jobs         Job[]
+  subscription Subscription?
+
+  @@map("users")
+}
+
+// Subscription model
+model Subscription {
+  userId                String    @id @map("user_id") @db.Uuid
+  stripeCustomerId      String?   @unique @map("stripe_customer_id")
+  stripeSubscriptionId  String?   @unique @map("stripe_subscription_id")
+  subscriptionPlan      String?   @default("free") @map("subscription_plan")
+  subscriptionStatus    String?   @map("subscription_status")
+  currentPeriodEnd      DateTime? @map("current_period_end") @db.Timestamptz(6)
+  trialEnd              DateTime? @map("trial_end") @db.Timestamptz(6)
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+// Job model
+model Job {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  title       String
+  company     String?
+  description String?
+  jobUrl      String?  @map("job_url")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  // Relations
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resumes Resume[]
+
+  @@map("jobs")
+}
+
+// Resume model
+model Resume {
+  id                    String    @id @default(uuid()) @db.Uuid
+  userId                String    @map("user_id") @db.Uuid
+  jobId                 String?   @map("job_id") @db.Uuid
+  isBaseResume          Boolean?  @default(false) @map("is_base_resume")
+  name                  String
+  firstName             String?   @map("first_name")
+  lastName              String?   @map("last_name")
+  email                 String?
+  phoneNumber           String?   @map("phone_number")
+  location              String?
+  website               String?
+  linkedinUrl           String?   @map("linkedin_url")
+  githubUrl             String?   @map("github_url")
+  professionalSummary   String?   @map("professional_summary")
+  workExperience        Json      @default("[]") @map("work_experience")
+  education             Json      @default("[]")
+  skills                Json      @default("[]")
+  projects              Json      @default("[]")
+  certifications        Json      @default("[]")
+  sectionOrder          Json      @default("[\"professional_summary\", \"work_experience\", \"skills\", \"projects\", \"education\", \"certifications\"]") @map("section_order")
+  sectionConfigs        Json      @default("{\"skills\": {\"style\": \"grouped\", \"visible\": true}, \"projects\": {\"visible\": true, \"max_items\": 3}, \"education\": {\"visible\": true, \"max_items\": null}, \"certifications\": {\"visible\": true}, \"work_experience\": {\"visible\": true, \"max_items\": null}}") @map("section_configs")
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  resumeTitle           String?   @map("resume_title")
+  targetRole            String?   @map("target_role")
+  documentSettings      Json      @default("{\"header_name_size\": 24, \"skills_margin_top\": 2, \"document_font_size\": 10, \"projects_margin_top\": 2, \"skills_item_spacing\": 2, \"document_line_height\": 1.5, \"education_margin_top\": 2, \"skills_margin_bottom\": 2, \"experience_margin_top\": 2, \"projects_item_spacing\": 4, \"education_item_spacing\": 4, \"projects_margin_bottom\": 2, \"education_margin_bottom\": 2, \"experience_item_spacing\": 4, \"document_margin_vertical\": 36, \"experience_margin_bottom\": 2, \"skills_margin_horizontal\": 0, \"document_margin_horizontal\": 36, \"header_name_bottom_spacing\": 24, \"projects_margin_horizontal\": 0, \"education_margin_horizontal\": 0, \"experience_margin_horizontal\": 0}") @map("document_settings")
+  hasCoverLetter        Boolean   @default(false) @map("has_cover_letter")
+  coverLetter           Json?     @map("cover_letter")
+
+  // Relations
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job  Job?  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("resumes")
+}
+
+// Profile model
+model Profile {
+  userId            String   @id @map("user_id") @db.Uuid
+  firstName         String?  @map("first_name")
+  lastName          String?  @map("last_name")
+  email             String?
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  phoneNumber       String?  @map("phone_number")
+  location          String?
+  website           String?
+  linkedinUrl       String?  @map("linkedin_url")
+  githubUrl         String?  @map("github_url")
+  workExperience    Json     @default("[]") @map("work_experience")
+  education         Json     @default("[]")
+  skills            Json     @default("[]")
+  projects          Json     @default("[]")
+  certifications    Json     @default("[]")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}

@@ -1,6 +1,22 @@
+'use client'
+
 import Image from "next/image";
+import { AuthDialog } from "@/components/auth/auth-dialog";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/app/contexts/auth-context";
+import { AuthStatus } from "@/components/debug/auth-status";
 
 export default function Home() {
+  const { user, signOut, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900"></div>
+      </div>
+    );
+  }
+
   return (
     <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
@@ -26,29 +42,37 @@ export default function Home() {
         </ol>
 
         <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          {user ? (
+            <div className="flex gap-4 items-center flex-col sm:flex-row">
+              <p className="text-sm text-muted-foreground">
+                Welcome back, {user.user_metadata?.name || user.email}!
+              </p>
+              <Button 
+                onClick={() => signOut()}
+                variant="outline"
+              >
+                Sign Out
+              </Button>
+              <Button asChild>
+                <a href="/home">
+                  Dashboard
+                </a>
+              </Button>
+            </div>
+          ) : (
+            <div className="flex gap-4 items-center flex-col sm:flex-row">
+              <AuthDialog>
+                <Button size="lg">
+                  Get Started - Sign Up
+                </Button>
+              </AuthDialog>
+              <AuthDialog defaultTab="signin">
+                <Button variant="outline" size="lg">
+                  Sign In
+                </Button>
+              </AuthDialog>
+            </div>
+          )}
         </div>
       </main>
       <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
@@ -98,6 +122,9 @@ export default function Home() {
           Go to nextjs.org →
         </a>
       </footer>
+      
+      {/* Temporary debug component */}
+      <AuthStatus />
     </div>
   );
 }
