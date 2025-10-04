@@ -61,7 +61,7 @@ export default function Home() {
             </div>
           ) : (
             <div className="flex gap-4 items-center flex-col sm:flex-row">
-              <AuthDialog>
+              <AuthDialog defaultTab="signup">
                 <Button size="lg">
                   Get Started - Sign Up
                 </Button>

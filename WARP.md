@@ -98,3 +98,28 @@ This file provides guidance to WARP (warp.dev) when working with code in this re
 - Supabase provides authentication, real-time subscriptions, and PostgreSQL database
 - All UI components follow accessibility best practices via Radix UI
 - Middleware handles Supabase authentication and session management
+
+## AI Assistant Rules
+
+### Code Generation
+- Only generate the EXACT code requested
+- Don't add extra features, components, or functionality unless specifically asked
+- Don't create comprehensive solutions when a simple fix is needed
+- Ask for clarification instead of assuming requirements
+
+### Response Style
+- Be concise and direct
+- Don't explain obvious things
+- Don't add "helpful" suggestions unless asked
+- Focus on the specific request only
+
+### Debugging
+- Only add debugging code when explicitly requested
+- Don't create elaborate error handling unless specified
+- Keep solutions minimal and targeted
+
+### Assistant Constraints
+- NEVER generate more than what's explicitly requested
+- NEVER add "helpful" extra features
+- NEVER create comprehensive solutions for simple requests
+- Ask "Do you want me to add [X]?" instead of assuming

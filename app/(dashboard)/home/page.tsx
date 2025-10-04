@@ -5,10 +5,21 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { PlusCircle, FileText, User, Settings } from 'lucide-react'
 import Link from 'next/link'
+import { CreateResumeDialog } from '@/components/resume/create-resume-dialog'
 
 export default function DashboardHome() {
-  const { user, signOut } = useAuth()
+  const { user, signOut, loading } = useAuth()
 
+  // Show loading state while checking authentication
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900"></div>
+      </div>
+    )
+  }
+
+  // If not authenticated after loading, redirect to home
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -72,11 +83,11 @@ export default function DashboardHome() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button className="w-full" asChild>
-                  <Link href="/resumes/new">
+                <CreateResumeDialog>
+                  <Button className="w-full">
                     Get Started
-                  </Link>
-                </Button>
+                  </Button>
+                </CreateResumeDialog>
               </CardContent>
             </Card>
 
